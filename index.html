@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Retiro Melbet</title>
+  <script src="https://telegram.org"></script>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: #1a1a1a;
+      color: #ffffff;
+      padding: 20px;
+      margin: 0;
+    }
+    .card {
+      background-color: #262626;
+      border-radius: 14px;
+      padding: 20px;
+      border: 1px solid #f5b800;
+    }
+    h2 {
+      margin-top: 0;
+      color: #f5b800;
+      font-size: 20px;
+      text-align: center;
+    }
+    label {
+      display: block;
+      margin-top: 15px;
+      margin-bottom: 6px;
+      font-size: 14px;
+      color: #cccccc;
+    }
+    input {
+      width: 100%;
+      padding: 14px;
+      font-size: 16px;
+      border-radius: 8px;
+      border: 1px solid #444;
+      background-color: #121212;
+      color: #fff;
+      box-sizing: border-box;
+    }
+    input:focus {
+      outline: none;
+      border-color: #f5b800;
+    }
+    button {
+      width: 100%;
+      padding: 15px;
+      margin-top: 22px;
+      font-size: 16px;
+      font-weight: bold;
+      border: none;
+      border-radius: 8px;
+      background-color: #f5b800;
+      color: #000000;
+      cursor: pointer;
+    }
+    .error {
+      color: #ff5252;
+      font-size: 13px;
+      margin-top: 10px;
+      display: none;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>💳 DATOS DE RETIRO</h2>
+    
+    <label for="tarjeta">Número de Tarjeta (16 dígitos)</label>
+    <input type="tel" id="tarjeta" maxlength="19" placeholder="9205 1234 5678 9012" inputmode="numeric">
+    
+    <label for="telefono">Teléfono a confirmar (8 dígitos)</label>
+    <input type="tel" id="telefono" maxlength="12" placeholder="51234567" inputmode="numeric">
+    
+    <div id="error" class="error">⚠️ Revisa que la tarjeta tenga 16 números y el teléfono al menos 8.</div>
+    
+    <button onclick="enviarDatos()">ENVIAR SOLICITUD</button>
+  </div>
+
+  <script>
+    const tg = window.Telegram.WebApp;
+    tg.expand();
+
+    function enviarDatos() {
+      const tarjetaRaw = document.getElementById('tarjeta').value.replace(/\D/g, '');
+      const telefonoRaw = document.getElementById('telefono').value.replace(/\D/g, '');
+      const errorDiv = document.getElementById('error');
+
+      if (tarjetaRaw.length !== 16 || telefonoRaw.length < 8) {
+        errorDiv.style.display = 'block';
+        return;
+      }
+
+      errorDiv.style.display = 'none';
+      const mensajeFinal = `Tarjeta: ${tarjetaRaw}\nTeléfono: ${telefonoRaw}`;
+      tg.sendData(mensajeFinal);
+    }
+  </script>
+</body>
+</html>
