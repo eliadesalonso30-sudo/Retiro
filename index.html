@@ -6,107 +6,116 @@
   <title>Retiro Melbet</title>
   <script src="https://telegram.org"></script>
   <style>
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      background-color: #1a1a1a;
-      color: #ffffff;
-      padding: 20px;
-      margin: 0;
-    }
-    .card {
-      background-color: #262626;
-      border-radius: 14px;
-      padding: 20px;
-      border: 1px solid #f5b800;
-    }
-    h2 {
-      margin-top: 0;
-      color: #f5b800;
-      font-size: 20px;
-      text-align: center;
-    }
-    label {
-      display: block;
-      margin-top: 15px;
-      margin-bottom: 6px;
-      font-size: 14px;
-      color: #cccccc;
-    }
-    input {
-      width: 100%;
-      padding: 14px;
-      font-size: 16px;
-      border-radius: 8px;
-      border: 1px solid #444;
-      background-color: #121212;
-      color: #fff;
-      box-sizing: border-box;
-    }
-    input:focus {
-      outline: none;
-      border-color: #f5b800;
-    }
-    button {
-      width: 100%;
-      padding: 15px;
-      margin-top: 22px;
-      font-size: 16px;
-      font-weight: bold;
-      border: none;
-      border-radius: 8px;
-      background-color: #f5b800;
-      color: #000000;
-      cursor: pointer;
-    }
-    .error {
-      color: #ff5252;
-      font-size: 13px;
-      margin-top: 10px;
-      display: none;
-      text-align: center;
-    }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background-color: #141414; color: #fff; padding: 16px; margin: 0; }
+    .card { background-color: #1f1f1f; border-radius: 14px; padding: 18px; border: 1px solid #f5b800; }
+    h2 { margin: 0 0 12px 0; color: #f5b800; font-size: 19px; text-align: center; }
+    .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 6px; margin-bottom: 12px; }
+    .tab { background-color: #2b2b2b; color: #ddd; border: 1px solid #444; padding: 10px 4px; border-radius: 8px; font-size: 13px; font-weight: bold; cursor: pointer; text-align: center; }
+    .tab.active { background-color: #f5b800; color: #000; border-color: #f5b800; }
+    label { display: block; margin-top: 12px; margin-bottom: 5px; font-size: 13px; color: #ccc; }
+    input { width: 100%; padding: 12px; font-size: 15px; border-radius: 8px; border: 1px solid #444; background-color: #121212; color: #fff; box-sizing: border-box; }
+    input:focus { outline: none; border-color: #f5b800; }
+    .payout-box { background-color: #102418; border: 1px solid #4ade80; color: #4ade80; border-radius: 8px; padding: 10px; margin-top: 12px; text-align: center; font-size: 14px; font-weight: bold; display: none; }
+    .btn { width: 100%; padding: 14px; margin-top: 18px; font-size: 16px; font-weight: bold; border: none; border-radius: 8px; background-color: #f5b800; color: #000; cursor: pointer; }
+    .btn-sec { width: 100%; padding: 12px; margin-top: 10px; font-size: 14px; font-weight: bold; border: 1px solid #666; border-radius: 8px; background-color: #2b2b2b; color: #fff; cursor: pointer; }
+    .error { color: #ff5252; font-size: 13px; margin-top: 10px; display: none; text-align: center; font-weight: bold; }
+    .confirm-box { background-color: #121212; border: 1px solid #f5b800; border-radius: 10px; padding: 14px; margin-top: 10px; font-size: 14px; line-height: 1.6; }
+    .warn { color: #f5b800; font-size: 13px; text-align: center; margin-top: 12px; font-weight: bold; }
   </style>
 </head>
 <body>
-  <div class="card">
-    <h2>💳 DATOS DE RETIRO</h2>
-    
-    <label for="tarjeta">Número de Tarjeta (16 dígitos)</label>
-    <input type="tel" id="tarjeta" maxlength="19" placeholder="9205 1234 5678 9012" inputmode="numeric">
-    
-    <label for="telefono">Teléfono a confirmar (8 dígitos)</label>
-    <input type="tel" id="telefono" maxlength="12" placeholder="51234567" inputmode="numeric">
-    
-    <div id="error" class="error">⚠️ Revisa que la tarjeta tenga 16 números y el teléfono al menos 8.</div>
-    
-    <button type="button" onclick="enviarDatos()">ENVIAR SOLICITUD</button>
+  <div class="card" id="formView">
+    <h2>💸 SOLICITAR RETIRO</h2>
+    <label for="codigo">Código de retiro generado en Melbet</label>
+    <input type="text" id="codigo" placeholder="Ej: X9K2P8" autocapitalize="characters">
+    <label for="montoUsd">Monto retirado (USD)</label>
+    <input type="text" id="montoUsd" placeholder="Ej: 30" inputmode="decimal" oninput="actualizarCalculo()">
+    <label>¿Dónde quieres recibir tu dinero?</label>
+    <div class="tabs">
+      <button type="button" class="tab active" onclick="selMet('CUP', this)">🇨🇺 CUP</button>
+      <button type="button" class="tab" onclick="selMet('MLC', this)">💳 MLC</button>
+      <button type="button" class="tab" onclick="selMet('SALDO', this)">📱 Saldo</button>
+    </div>
+    <div id="payoutBox" class="payout-box"></div>
+    <label for="destino" id="destLabel">Tu Tarjeta CUP (16 dígitos exactos)</label>
+    <input type="tel" id="destino" maxlength="16" placeholder="Ej: 9205123456784589" inputmode="numeric" oninput="filtrarDest(this)">
+    <div id="telGroup">
+      <label for="telefono">Tu número móvil (8 dígitos para confirmar)</label>
+      <input type="tel" id="telefono" maxlength="8" placeholder="Ej: 52345678 o 63123456" inputmode="numeric" oninput="this.value = this.value.replace(/\D/g, '').slice(0, 8)">
+    </div>
+    <div id="error" class="error"></div>
+    <button type="button" class="btn" onclick="abrirConfirmacion()">🔍 REVISAR DATOS DE RETIRO</button>
   </div>
-
+  <div class="card" id="confirmView" style="display:none;">
+    <h2>⚠️ CONFIRMA TUS DATOS</h2>
+    <div class="confirm-box" id="resumenDatos"></div>
+    <div class="warn">Revisa bien cada número. No nos hacemos responsables por tarjetas o teléfonos mal escritos.</div>
+    <button type="button" class="btn" onclick="enviarRetiro()">✅ SÍ, DATOS CORRECTOS - ENVIAR</button>
+    <button type="button" class="btn-sec" onclick="volverEditar()">✏️ CORREGIR DATOS</button>
+  </div>
   <script>
-    if (window.Telegram && window.Telegram.WebApp) {
-      window.Telegram.WebApp.ready();
-      window.Telegram.WebApp.expand();
+    if (window.Telegram && window.Telegram.WebApp) { window.Telegram.WebApp.ready(); window.Telegram.WebApp.expand(); }
+    const p = new URLSearchParams(window.location.search);
+    const tcupBase = parseFloat((p.get('tcup') || '').replace(',', '.')) || 0;
+    const tmlcBase = parseFloat((p.get('tmlc') || '').replace(',', '.')) || 0;
+    const tsaldoBase = parseFloat((p.get('tsaldo') || '').replace(',', '.')) || 0;
+    const tasaRetiro = {
+      CUP: tcupBase > 10 ? (tcupBase - 10) : 0,
+      MLC: (tmlcBase > 0 && tcupBase > 10) ? (tmlcBase * ((tcupBase - 10) / tcupBase)) : tmlcBase,
+      SALDO: tsaldoBase > 30 ? (tsaldoBase - 30) : 0
+    };
+    let met = "CUP", msgFinal = "", totalRecibirTxt = "";
+    const cfg = {
+      CUP: { lbl: "Tu Tarjeta CUP (16 dígitos exactos)", ph: "Ej: 9205123456784589", max: 16, tel: true, mon: "CUP", dec: 0 },
+      MLC: { lbl: "Tu Tarjeta MLC (16 dígitos exactos)", ph: "Ej: 9225123456784589", max: 16, tel: true, mon: "MLC", dec: 2 },
+      SALDO: { lbl: "Número móvil a recargar (8 dígitos)", ph: "Ej: 52345678 o 63123456", max: 8, tel: false, mon: "CUP (Saldo)", dec: 0 }
+    };
+    function actualizarCalculo() {
+      const usd = parseFloat((document.getElementById('montoUsd').value || '').replace(',', '.')) || 0;
+      const box = document.getElementById('payoutBox');
+      if (usd > 0 && tasaRetiro[met] > 0) {
+        totalRecibirTxt = (usd * tasaRetiro[met]).toFixed(cfg[met].dec) + " " + cfg[met].mon;
+        box.innerText = "💰 Recibirás: " + totalRecibirTxt + " (Tasa: " + tasaRetiro[met].toFixed(cfg[met].dec) + ")";
+        box.style.display = "block";
+      } else {
+        totalRecibirTxt = "";
+        box.style.display = "none";
+      }
     }
-
-    function enviarDatos() {
-      const tarjetaRaw = document.getElementById('tarjeta').value.replace(/\D/g, '');
-      const telefonoRaw = document.getElementById('telefono').value.replace(/\D/g, '');
-      const errorDiv = document.getElementById('error');
-
-      if (tarjetaRaw.length !== 16 || telefonoRaw.length < 8) {
-        errorDiv.style.display = 'block';
-        return;
-      }
-
-      errorDiv.style.display = 'none';
-      const mensajeFinal = "Tarjeta: " + tarjetaRaw + "\nTeléfono: " + telefonoRaw;
-
-      if (window.Telegram && window.Telegram.WebApp) {
-        window.Telegram.WebApp.sendData(mensajeFinal);
-      } else if (window.TelegramWebviewProxy) {
-        window.TelegramWebviewProxy.postEvent('web_app_data_send', JSON.stringify({ data: mensajeFinal }));
-        window.TelegramWebviewProxy.postEvent('web_app_close', '');
-      }
+    function selMet(m, btn) {
+      met = m;
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('destLabel').innerText = cfg[m].lbl;
+      const d = document.getElementById('destino');
+      d.placeholder = cfg[m].ph; d.maxLength = cfg[m].max; d.value = "";
+      document.getElementById('telGroup').style.display = cfg[m].tel ? "block" : "none";
+      document.getElementById('error').style.display = "none";
+      actualizarCalculo();
+    }
+    function filtrarDest(el) { el.value = el.value.replace(/\D/g, '').slice(0, cfg[met].max); }
+    function abrirConfirmacion() {
+      const cod = document.getElementById('codigo').value.trim(), usd = document.getElementById('montoUsd').value.trim(), dest = document.getElementById('destino').value.replace(/\D/g, ''), tel = document.getElementById('telefono').value.replace(/\D/g, ''), err = document.getElementById('error');
+      if (cod.length < 4) { err.innerText = "⚠️ Escribe el código de retiro de Melbet."; err.style.display = "block"; return; }
+      if (!usd || parseFloat(usd.replace(',', '.')) <= 0) { err.innerText = "⚠️ Indica el monto retirado en USD."; err.style.display = "block"; return; }
+      if ((met === "CUP" || met === "MLC") && dest.length !== 16) { err.innerText = "⚠️ La tarjeta debe tener exactamente 16 dígitos."; err.style.display = "block"; return; }
+      if (met === "SALDO" && dest.length !== 8) { err.innerText = "⚠️ El número móvil debe tener exactamente 8 dígitos."; err.style.display = "block"; return; }
+      if (cfg[met].tel && tel.length !== 8) { err.innerText = "⚠️ Tu teléfono móvil debe tener exactamente 8 dígitos."; err.style.display = "block"; return; }
+      err.style.display = "none";
+      const destFmt = (met === "CUP" || met === "MLC") ? dest.replace(/(\d{4})(?=\d)/g, '$1-') : dest;
+      let html = "🔑 <b>Código Melbet:</b> " + cod + "<br>💵 <b>Monto:</b> " + usd + " USD<br>💳 <b>Método:</b> " + met;
+      if (totalRecibirTxt) html += "<br>💰 <b>Total a recibir:</b> <span style='color:#4ade80'>" + totalRecibirTxt + "</span>";
+      html += "<br>🏦 <b>Destino:</b> " + destFmt;
+      if (cfg[met].tel) html += "<br>📱 <b>Teléfono:</b> " + tel;
+      document.getElementById('resumenDatos').innerHTML = html;
+      msgFinal = "Codigo Retiro: " + cod + "\nMonto: " + usd + " USD\nMetodo: " + met + (totalRecibirTxt ? ("\n💰 TOTAL A TRANSFERIR: " + totalRecibirTxt) : "") + "\nTarjeta: " + destFmt + (cfg[met].tel ? ("\nTelefono: " + tel) : "");
+      document.getElementById('formView').style.display = "none";
+      document.getElementById('confirmView').style.display = "block";
+    }
+    function volverEditar() { document.getElementById('confirmView').style.display = "none"; document.getElementById('formView').style.display = "block"; }
+    function enviarRetiro() {
+      if (window.Telegram && window.Telegram.WebApp) { window.Telegram.WebApp.sendData(msgFinal); setTimeout(() => window.Telegram.WebApp.close(), 150); }
+      else if (window.TelegramWebviewProxy) { window.TelegramWebviewProxy.postEvent('web_app_data_send', JSON.stringify({ data: msgFinal })); window.TelegramWebviewProxy.postEvent('web_app_close', ''); }
     }
   </script>
 </body>
